@@ -119,10 +119,20 @@ export function setup(ctx){
   const [y,m,d]=date.split("-").map(Number),prefix=date.slice(0,7)
   const month=i=>new Date(Date.UTC(y,m-1+i,1)).toISOString().slice(0,7)
   const shift=i=>{date=month(i)+"-01";draw()}
-  const cur=total(days,prefix),prev=total(days,month(-1)),now=total(days,today),sel=total(days,date)
+  const cur=total(days,prefix),prev=total(days,month(-1)),sel=total(days,date)
   const diff=prev.dollar?"전월 대비 "+((cur.dollar/prev.dollar-1)*100).toFixed(1)+"%":"전월 비교 없음"
-  const close=btn("×",()=>modal.close(),"icon");close.title="닫기"
-  const config=btn("설정",()=>{modal.close();tab.activate()})
+  function iconButton(title,path,action){
+   const button=btn("",action,"icon")
+   button.title=title;button.setAttribute("aria-label",title)
+   const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),stroke=document.createElementNS(ns,"path")
+   svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("fill","none")
+   svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.8")
+   svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round")
+   stroke.setAttribute("d",path);svg.append(stroke);button.append(svg)
+   return button
+  }
+  const close=iconButton("닫기","M4 4L20 20M20 4L4 20",()=>modal.close())
+  const config=iconButton("설정","M3 7H7M11 7H21M3 17H13M17 17H21M7 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M13 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",()=>{modal.close();tab.activate()})
   const link=el("a","action ac","충전 ↗")
   link.href="https://openrouter.ai/settings/credits";link.target="_blank";link.rel="noopener noreferrer"
   const top=box("row band",el("b","head","가계부"),box("row",config,close))
@@ -143,7 +153,9 @@ export function setup(ctx){
    b.append(el("span","",i),el("span","num"+(options.daily&&w>options.daily?" hot":""),text))
    cal.append(b)
   }
-  const detail=box("panel",card(m+"월 "+d+"일 사용액",sel),box("gap"))
+  const selectedCard=card(m+"월 "+d+"일 사용액",sel)
+  selectedCard.style.textAlign="right"
+  const detail=box("panel",selectedCard,box("gap"))
   for(const [k,label] of [["chat","채팅"],["memory","요약 · 기억"],["embedding","임베딩"]]){
    const v=days[date]?.[k]||0
    detail.append(box("row item",el("span","",label),el("b","",!v&&k!=="chat"&&!data.keys[k]?"미연결":v&&!days[date]?.rate?usd(v):won(v*(days[date]?.rate||0)))))
@@ -156,9 +168,7 @@ export function setup(ctx){
   if(!rate)notes.push("환율 조회 실패 · 설정에서 환율 입력")
   if(data.errors.memory||data.errors.embedding)notes.push("전용 키 조회 실패")
   if(notes.length)detail.append(el("div","soft gap",notes.join(" · ")))
-  const todayCard=card("오늘",now)
-  todayCard.style.textAlign="right"
-  const summary=box("row band",card(m+"월 누적",cur,diff),todayCard)
+  const summary=box("row band",card(m+"월 누적",cur,diff))
   const body=box("grid",box("",nav,cal),detail)
   const foot=small("한국 시간 · 확인된 사용액 기준"+(data.at?"  /  잔액 조회 "+new Date(data.at).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"}):""))
   modal.replaceChildren(box("pad",top,bal,summary,body,box("gap",foot)))
