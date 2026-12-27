@@ -3,7 +3,7 @@ const icon='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="
 const el=(tag,cls="",text)=>{const e=document.createElement(tag);e.className=cls;if(text!=null)e.textContent=text;return e}
 function box(cls,...items){const e=el("div",cls);e.append(...items);return e}
 function btn(text,fn,cls="action"){const e=el("button",cls,text);e.type="button";e.onclick=fn;return e}
-const small=s=>el("div","soft",s),won=n=>n==null?"—":"₩"+Math.round(n).toLocaleString("ko-KR"),usd=n=>n==null?"—":"$"+n.toFixed(n&&Math.abs(n)<.01?4:2)
+const small=s=>el("div","soft",s),won=n=>n==null?"—":Math.round(n).toLocaleString("ko-KR")+"원",usd=n=>n==null?"—":"$"+n.toFixed(n&&Math.abs(n)<.01?4:2)
 const pad=n=>String(n).padStart(2,"0")
 const amount=d=>d?d.chat+d.memory+d.embedding:0
 function total(days,prefix){
