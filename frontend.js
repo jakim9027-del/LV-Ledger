@@ -18,7 +18,15 @@ function total(days,prefix){
  return {dollar,krw,missing,estimated}
 }
 export function setup(ctx){
- const remove=ctx.dom.addStyle(css)
+ const remove=ctx.dom.addStyle(css+`
+ @media (pointer:coarse),(hover:none){
+  .wa-tools .wl-money{color:var(--lumiverse-text-muted,#929292)}
+  .wa-tools .wl-money span:not(.wl-hot){opacity:.78}
+ }
+ html[data-tauri-mobile] .wa-tools .wl-money{color:var(--lumiverse-text-muted,#929292)}
+ html[data-tauri-mobile] .wa-tools .wl-money span:not(.wl-hot){opacity:.78}
+ .wl .charge-url{display:block;width:100%;font-size:12px;padding:8px 0;user-select:text}
+ `)
  const tab=ctx.ui.registerDrawerTab({id:"ledger",title:"가계부",shortName:"가계부",headerTitle:"가계부 설정",iconSvg:icon})
  const settings=box("wl settings",small("사용 내역을 확인하고 있어요…"))
  tab.root.replaceChildren(settings)
@@ -134,11 +142,39 @@ export function setup(ctx){
    return button
   }
   const close=iconButton("닫기","M4 4L20 20M20 4L4 20",()=>modal.close())
-  const config=iconButton("설정","M3 7H7M11 7H21M3 17H13M17 17H21M7 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M13 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",()=>{modal.close();tab.activate()})
+  const config=iconButton("설정","M3 7H7M11 7H21M3 17H13M17 17H21M7 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M13 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",()=>{
+   modal.close()
+   const drawer=document.querySelector("dialog.wave-dialog.wa-drawer[open]")
+   if(!drawer)return tab.activate()
+   drawer.dispatchEvent(new Event("cancel",{cancelable:true}))
+   if(drawer.open&&drawer.isConnected)drawer.close()
+   requestAnimationFrame(()=>{if(!disposed)tab.activate()})
+  })
   const link=el("a","action ac","충전 ↗")
   link.href="https://openrouter.ai/settings/credits";link.target="_blank";link.rel="noopener noreferrer"
   const top=box("row band",el("b","head","가계부"),box("row",config,close))
   const bal=box("row band",box("",small("OpenRouter 잔액"+(data.errors.balance?" · 갱신 실패":"")),el("b",hot()?"hot":"",credit==null?"설정에서 연결해 주세요":won(rate?credit*rate:null)+"  ·  "+usd(credit))),box("row",btn("새로고침",()=>sync("open")),link))
+  const native=window.__LUMIVERSE_MOBILE__===true||document.documentElement.hasAttribute("data-tauri-mobile")||/Android.*; wv\)/i.test(navigator.userAgent)
+  if(native)link.onclick=async event=>{
+   event.preventDefault()
+   const url=link.href
+   if(typeof navigator.share==="function"){
+    try{await navigator.share({url});return}
+    catch(e){if(e.name==="AbortError")return}
+   }
+   const address=el("input","charge-url")
+   address.readOnly=true;address.value=url;address.setAttribute("aria-label","충전 주소")
+   const message=small("주소를 복사해 휴대폰 브라우저에서 열어주세요.")
+   const copy=btn("주소 복사",async()=>{
+    try{await navigator.clipboard.writeText(url);message.textContent="복사했어요. 휴대폰 브라우저 주소창에 붙여넣으세요."}
+    catch{address.focus();address.select();message.textContent="선택된 주소를 길게 눌러 복사해 주세요."}
+   })
+   const inside=link.cloneNode(true);inside.textContent="앱에서 열기 ↗"
+   const panel=box("band",message,address,box("row",copy,inside))
+   const prior=modal.querySelector(".charge-url")
+   if(prior)prior.parentElement.remove()
+   else bal.after(panel)
+  }
   const card=(label,v,note)=>box("",small(label),el("div","big",won(v.krw)),small(usd(v.dollar)+(note?" · "+note:"")))
   const right=btn("›",()=>shift(1),"icon");right.disabled=prefix>=today.slice(0,7);right.title="다음 달"
   const left=btn("‹",()=>shift(-1),"icon");left.title="지난달"
