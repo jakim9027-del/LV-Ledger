@@ -1,6 +1,6 @@
 {
   "name": "가계부",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "identifier": "wave_ledger",
   "author": "WAVE",
   "description": "일별·월별 사용액과 OpenRouter 잔액",

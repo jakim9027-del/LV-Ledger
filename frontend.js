@@ -1,11 +1,11 @@
-const css=".wl{--ink:#21242a;--sub:#777b83;--line:#e6e7eb;--ac:var(--lumiverse-primary,#6555ae);font:14px/1.5 system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;background:white;text-align:left}\n.wl *{box-sizing:border-box}\n.wl button,.wl a,.wl input,.wl textarea{font:inherit;color:inherit;background:transparent;border:0;padding:0;margin:0}\n.wl button,.wl a{cursor:pointer;text-decoration:none}\n.wl button:disabled{opacity:.38;cursor:default}\n.wl.dialog{border:0;border-radius:19px;padding:0;width:min(840px,95vw);max-width:none;max-height:91dvh;overflow:auto;margin:auto;box-shadow:0 14px 60px #0002}\n.wl.dialog::backdrop{background:#15161c65}\n.wl .pad{padding:22px}\n.wl .row{display:flex;align-items:center;justify-content:space-between;gap:8px}\n.wl .band{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:16px}\n.wl .head{font-size:18px;font-weight:700}\n.wl .soft{color:var(--sub);font-size:12px}\n.wl .action{padding:7px 12px;border-radius:8px;background:#f3f4f6;font-size:13px;white-space:nowrap}\n.wl .ac{color:var(--ac);font-weight:650}\n.wl .big{font-size:24px;letter-spacing:-.6px;line-height:1.45;font-weight:700}\n.wl .grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(230px,1fr);gap:24px}\n.wl .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:3px 0;margin-top:12px}\n.wl .day{display:flex;align-items:center;justify-content:flex-start;flex-direction:column;gap:3px;border-radius:10px;padding:7px 0;height:58px;font-weight:500;min-width:0}\n.wl .day:hover{background:#f5f5f6}\n.wl .day[aria-pressed=true]{background:color-mix(in srgb,var(--ac) 10%,white);color:var(--ac);font-weight:700}\n.wl .day[aria-current=date] span:first-child{border-bottom:2px solid var(--ac)}\n.wl .num{color:#53565d;font-size:11px;letter-spacing:-.45px}\n.wl .hot,.wl-hot{color:#cf3944!important}\n.wl .panel{padding:17px;background:#f8f9fa;border-radius:13px;align-self:start}\n.wl .gap{margin-top:16px}\n.wl .item{padding:9px 0}\n.wl .icon{display:grid;place-items:center;width:32px;height:32px;font-size:21px}\n.wl .icon svg{width:18px;height:18px}\n.wl.settings{padding:14px;border-radius:12px;max-width:520px;margin:auto}\n.wl.settings input:not([type=checkbox]),.wl textarea{border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;min-width:0}\n.wl.settings input[type=number]{width:105px}\n.wl.settings input[type=checkbox]{accent-color:var(--ac);width:17px;height:17px}\n.wl.settings textarea{resize:vertical;min-height:64px;font-size:12px}\n.wl .save{background:var(--ac);color:white}\n.wa-brand-row .wl-side,.wa-tools .wl-money{font:500 12px/1.2 system-ui,sans-serif!important;color:#65686f;white-space:nowrap;display:flex;align-items:center;cursor:pointer;border:0;background:none;min-height:28px;padding:0;font-variant-numeric:tabular-nums!important;touch-action:manipulation}\n.wa-tools .wl-money{margin-left:auto;min-width:0;justify-content:center;gap:7px;transition:opacity .13s ease .1s,visibility 0s .1s}\n.wa-tools .wl-money span+span{border-left:1px solid #cccdd0;padding-left:7px}\n[data-wave-chat] .wa-tools .wl-money+button:last-child{margin-left:3px}\n.wa-extra .wa-tools .wl-money{visibility:hidden;opacity:0;pointer-events:none;transition-delay:0s}\n@media(max-width:650px){.wl .pad{padding:14px}.wl .grid{grid-template-columns:minmax(0,1fr);gap:12px}.wl .big{font-size:20px}.wl .day{height:48px;padding:4px 0;font-size:13px}.wl .num{font-size:10px}.wl .panel{padding:10px}.wl .panel .gap{margin-top:4px}.wl .panel .item{padding:4px 0}.wl .item{padding:6px 0}.wl .gap{margin-top:10px}.wl .band{margin-bottom:12px;padding-bottom:12px}}\n@media(max-width:390px){.wa-tools .wl-money{font-size:10px!important;gap:4px}.wa-tools .wl-money span+span{padding-left:4px}.wl .action{padding:7px 8px}}"
+const css=".wl{--ink:#21242a;--sub:#777b83;--line:#e6e7eb;--ac:var(--lumiverse-primary,#6555ae);font:14px/1.5 system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;background:white;text-align:left}\n.wl *{box-sizing:border-box}\n.wl button,.wl a,.wl input,.wl textarea{font:inherit;color:inherit;background:transparent;border:0;padding:0;margin:0}\n.wl button,.wl a{cursor:pointer;text-decoration:none}\n.wl button:disabled{opacity:.38;cursor:default}\n.wl.dialog{border:0;border-radius:19px;padding:0;width:min(536px,95vw);max-width:none;max-height:91dvh;overflow:auto;margin:auto;box-shadow:0 14px 60px #0002}\n.wl.dialog::backdrop{background:#15161c65}\n.wl .pad{padding:22px}\n.wl .row{display:flex;align-items:center;justify-content:space-between;gap:8px}\n.wl .band{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:16px}\n.wl .head{font-size:18px;font-weight:700}\n.wl .soft{color:var(--sub);font-size:12px}\n.wl .action{padding:7px 12px;border-radius:8px;background:#f3f4f6;font-size:13px;white-space:nowrap}\n.wl .ac{color:var(--ac);font-weight:650}\n.wl .big{font-size:24px;letter-spacing:-.6px;line-height:1.45;font-weight:700}\n\n.wl .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:3px 0;margin-top:12px}\n.wl .day{display:flex;align-items:center;justify-content:flex-start;flex-direction:column;gap:3px;border-radius:10px;padding:7px 0;height:58px;font-weight:500;min-width:0}\n.wl .day:hover{background:#f5f5f6}\n.wl .day[aria-pressed=true]{background:color-mix(in srgb,var(--ac) 10%,white);color:var(--ac);font-weight:700}\n.wl .day[aria-current=date] span:first-child{border-bottom:2px solid var(--ac)}\n.wl .num{color:#53565d;font-size:11px;letter-spacing:-.45px}\n.wl .hot,.wl-hot{color:#cf3944!important}\n\n.wl .gap{margin-top:16px}\n.wl .item{padding:9px 0}\n.wl .icon{display:grid;place-items:center;width:32px;height:32px;font-size:21px}\n.wl .icon svg{width:18px;height:18px}\n.wl.settings{padding:14px;border-radius:12px;max-width:520px;margin:auto}\n.wl.settings input:not([type=checkbox]),.wl textarea{border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;min-width:0}\n.wl.settings input[type=number]{width:105px}\n.wl.settings input[type=checkbox]{accent-color:var(--ac);width:17px;height:17px}\n.wl.settings textarea{resize:vertical;min-height:64px;font-size:12px}\n.wl .save{background:var(--ac);color:white}\n.wa-brand-row .wl-side,.wa-tools .wl-money{font:500 12px/1.2 system-ui,sans-serif!important;color:#65686f;white-space:nowrap;display:flex;align-items:center;cursor:pointer;border:0;background:none;min-height:28px;padding:0;font-variant-numeric:tabular-nums!important;touch-action:manipulation}\n.wa-tools .wl-money{margin-left:auto;min-width:0;justify-content:center;gap:7px;transition:opacity .13s ease .1s,visibility 0s .1s}\n.wa-tools .wl-money span+span{border-left:1px solid #cccdd0;padding-left:7px}\n[data-wave-chat] .wa-tools .wl-money+button:last-child{margin-left:3px}\n.wa-extra .wa-tools .wl-money{visibility:hidden;opacity:0;pointer-events:none;transition-delay:0s}\n@media(max-width:650px){.wl .pad{padding:14px}.wl .big{font-size:20px}.wl .day{height:48px;padding:4px 0;font-size:13px}.wl .num{font-size:10px}.wl .item{padding:6px 0}.wl .gap{margin-top:10px}.wl .band{margin-bottom:12px;padding-bottom:12px}}\n@media(max-width:390px){.wa-tools .wl-money{font-size:10px!important;gap:4px}.wa-tools .wl-money span+span{padding-left:4px}.wl .action{padding:7px 8px}}"
 const icon='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2"/></svg>'
 const el=(tag,cls="",text)=>{const e=document.createElement(tag);e.className=cls;if(text!=null)e.textContent=text;return e}
 function box(cls,...items){const e=el("div",cls);e.append(...items);return e}
 function btn(text,fn,cls="action"){const e=el("button",cls,text);e.type="button";e.onclick=fn;return e}
 const small=s=>el("div","soft",s),won=n=>n==null?"—":Math.round(n).toLocaleString("ko-KR")+"원",usd=n=>n==null?"—":"$"+n.toFixed(n&&Math.abs(n)<.01?4:2)
 const pad=n=>String(n).padStart(2,"0")
-const amount=d=>d?d.chat+d.memory+d.embedding:0
+const amount=d=>d?.amount||0
 function total(days,prefix){
  let dollar=0,krw=0,missing=0,estimated=0
  for(const [key,d] of Object.entries(days)){
@@ -36,12 +36,14 @@ export function setup(ctx){
    const timeout=setTimeout(fail,90000)
    pending.set(id,p=>{
     clearTimeout(timeout);pending.delete(id)
+    if(p.duplicate)return reject(Error("duplicate"))
     if(!p.data)return fail()
     if(order>applied&&p.data.room===room()){
+     const keysChanged=JSON.stringify(data?.keys)!==JSON.stringify(p.data.keys)
      applied=order;data=p.data;date??=data.today
      attach()
      if(modal.open)draw()
-     if(!settings.querySelector("input"))configure()
+     if(!settings.querySelector("input")||(keysChanged&&!settings.contains(document.activeElement)&&!settings.querySelector("input[type=password]")?.value))configure()
     }
     resolve()
    })
@@ -155,21 +157,14 @@ export function setup(ctx){
   }
   const selectedCard=card(m+"월 "+d+"일 사용액",sel)
   selectedCard.style.textAlign="right"
-  const detail=box("panel",selectedCard,box("gap"))
-  for(const [k,label] of [["chat","채팅"],["memory","요약 · 기억"],["embedding","임베딩"]]){
-   const v=days[date]?.[k]||0
-   detail.append(box("row item",el("span","",label),el("b","",!v&&k!=="chat"&&!data.keys[k]?"미연결":v&&!days[date]?.rate?usd(v):won(v*(days[date]?.rate||0)))))
-  }
   const notes=[]
-  if(Object.entries(days).some(([k,v])=>k.startsWith(prefix)&&v.inferred))notes.push('요약 · 기억은 공용 키 차액 추정')
-  if(!data.keys.memory||!data.keys.embedding)notes.push([!data.keys.memory?'요약·기억':'',!data.keys.embedding?'임베딩':''].filter(Boolean).join(', ')+' 미연결')
   if(cur.estimated)notes.push("이번 달 추정 "+cur.estimated+"건 포함")
   if(cur.missing)notes.push( "사용량·단가 미확인 "+cur.missing+"건 제외")
   if(!rate)notes.push("환율 조회 실패 · 설정에서 환율 입력")
-  if(data.errors.memory||data.errors.embedding)notes.push("전용 키 조회 실패")
-  if(notes.length)detail.append(el("div","soft gap",notes.join(" · ")))
-  const summary=box("row band",card(m+"월 누적",cur,diff))
-  const body=box("grid",box("",nav,cal),detail)
+  if(data.keys.some(k=>k.error))notes.push("일부 키 조회 실패 · 설정 확인")
+  const summary=box("row band",card(m+"월 누적",cur,diff),selectedCard)
+  const body=box("",nav,cal)
+  if(notes.length)body.append(el("div","soft gap",notes.join(" · ")))
   const foot=small("한국 시간 · 확인된 사용액 기준"+(data.at?"  /  잔액 조회 "+new Date(data.at).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"}):""))
   modal.replaceChildren(box("pad",top,bal,summary,body,box("gap",foot)))
  }
@@ -180,8 +175,8 @@ export function setup(ctx){
    await request(action,opts)
    configure()
    status.textContent=action==="save"?"저장했어요.":"사용 기록을 확인했어요."
-  }catch{
-   status.textContent=opts.slot?"키와 조회 권한, 전용 키 중복을 확인해 주세요.":"설정값과 확장 권한을 확인해 주세요."
+  }catch(e){
+   status.textContent=e.message==="duplicate"?"이미 등록한 키예요.":opts.add||opts.remove?"키와 조회 권한을 확인해 주세요.":"설정값과 확장 권한을 확인해 주세요."
   }
  }
  function configure(){
@@ -201,25 +196,30 @@ export function setup(ctx){
    for(const [k,v] of Object.entries(fields))options[k]=v.type==="checkbox"?v.checked:Number(v.value)
    submit("save",{options})
   },"action save")))
-  settings.append(el("b","","OpenRouter 연결"),small("일반 API 키를 입력하세요. 키는 서버의 사용자별 암호화 보관함에 저장돼요. 잔액은 계정 전체 기준입니다."))
-  for(const [slot,label] of [["balance","잔액 조회"],["memory","요약 · 기억"],["embedding","임베딩 전용"]]){
-   const key=el("input");key.type="password";key.autocomplete="off";key.placeholder="키 입력";key.setAttribute("aria-label",label)
-   const shared=el("input");shared.type="checkbox";shared.checked=slot==="memory"&&data.shared
-   const save=btn("연결",()=>{const value=key.value;key.value="";submit("save",{slot,key:value,shared:shared.checked})})
-   const row=box("row",key,save)
-   if(data.keys[slot])row.append(btn("해제",()=>submit("save",{slot,remove:true})))
-   settings.append(el("div","gap",label+(data.errors[slot]?" · 조회 실패":data.keys[slot]?slot==="memory"&&data.shared?" · 공용 연결됨":" · 연결됨":"")),row)
-   if(slot==="memory"){
-    const label=el("label","row item","채팅과 같은 키로 연결 (차액 추정)")
-    label.append(shared);settings.append(label,small("채팅과 요약에만 쓰는 키라면 체크 후 연결하세요. 다른 사용액이나 누락된 채팅 비용도 요약으로 잡힐 수 있어요. 변경 시 키를 다시 연결하세요."))
-   }
+  settings.append(el("b","","OpenRouter API 키"),small("같은 계정의 키를 한 번씩만 추가하세요. 사용액은 키별로 합산하고 잔액은 계정 전체에서 한 번만 조회해요."))
+  for(const item of data.keys){
+   const label=el("span","",item.name+(item.error?" · 조회 실패":""))
+   label.style.overflowWrap="anywhere"
+   const row=box("row item",label)
+   row.append(btn("해제",()=>{
+    row.replaceChildren(el("span","",item.name+" 연결 해제?"),btn("취소",()=>configure()),btn("해제",()=>submit("save",{remove:item.id})))
+   }))
+   settings.append(row)
   }
-  settings.append(el("div","soft gap","요약·임베딩은 연결 후 확인한 날에 합산하며 방별 금액에서는 제외돼요. 임베딩은 전용 키만 사용하세요."))
+  const key=el("input"),name=el("input")
+  name.placeholder="키 이름 (선택)";name.maxLength=28;name.setAttribute("aria-label","키 이름")
+  key.type="password";key.autocomplete="off";key.placeholder="API 키 입력";key.setAttribute("aria-label","API 키 입력")
+  const add=btn("추가",()=>{
+   if(!key.value.trim())return key.focus()
+   const value=key.value;key.value=""
+   submit("save",{add:true,key:value,name:name.value})
+  },"action save")
+  settings.append(box("gap",name),box("row gap",key,add),el("div","soft gap","키는 서버에 암호화해 보관해요. 추가 후 확인된 증가분을 조회한 날에 합산해요. 키가 없으면 채팅 기록으로 계산해요. 해제해도 기존 금액은 남아요."))
  }
  function resume(){if(!document.hidden)sync()}
  window.addEventListener("resize",attach)
  document.addEventListener("visibilitychange",resume)
- const tick=setInterval(()=>{if(!document.hidden&&data&&(data.keys.memory||data.keys.embedding||data.keys.balance))sync()},180000)
+ const tick=setInterval(()=>{if(!document.hidden&&data&&data.keys.length)sync()},180000)
  sync("load")
  return ()=>{
   disposed=true;observer.disconnect();cancelAnimationFrame(frame)

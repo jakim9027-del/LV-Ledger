@@ -1,5 +1,5 @@
 // Account-scoped ledger. No prompts, replies or credentials in the usage file.
-const file="ledger-v1.json", queues=new Map(), slots=["balance","memory","embedding"]
+const file="ledger-v1.json", queues=new Map()
 const day=t=>new Date(t+32400000).toISOString().slice(0,10)
 const valid=n=>typeof n==="number"&&Number.isFinite(n)&&n>=0
 const defaults={daily:1000,low:5,rate:0,sidebar:true,composer:true,prices:""}
@@ -13,7 +13,7 @@ async function read(uid){
  const db=spindle.userStorage
  if(await db.exists(file,uid)){
   const b=await db.getJson(file,{userId:uid})
-  if(!b.rows||!b.options||!b.keys)throw Error("저장 오류")
+  if(!b.rows||!b.options||(!b.keys&&!b.accounts))throw Error("저장 오류")
   return b
  }
  return {rows:{},options:{...defaults},keys:{},rates:{},base:{},extra:{},catalog:{},errors:{}}
@@ -21,8 +21,10 @@ async function read(uid){
 function queue(uid,fn){
  const task=(queues.get(uid)||Promise.resolve()).catch(()=>{}).then(async()=>{
   const b=await read(uid)
+  const migrating=!b.accounts
+  await migrate(uid,b)
   const result=await fn(b)
-  if(result!==false)await spindle.userStorage.setJson(file,b,{userId:uid,indent:0})
+  if(migrating||result!==false)await spindle.userStorage.setJson(file,b,{userId:uid,indent:0})
   return b
  })
  queues.set(uid,task)
@@ -71,7 +73,7 @@ function putMessage(b,m,room,prices,created){
     if(/\bflex\b/i.test(tier))cost/=2
    }
   }
-  if(!prev||valid(cost)&&(prev.cost==null||!est||prices.has(model)))b.rows[id]={room,date:day(t),after:b.shared&&t>=b.shared.start?b.shared.start:undefined,cost:valid(cost)?cost:null,est}
+  if(!prev||valid(cost)&&(prev.cost==null||!est||prices.has(model)))b.rows[id]={room,date:day(t),metered:prev?!!prev.metered:b.periods.some(p=>t>=p.start&&(!p.end||t<p.end)),cost:valid(cost)?cost:null,est}
  })
 }
 async function scan(uid,b,room,all){
@@ -104,7 +106,7 @@ async function catalog(b){
  b.priced=day(Date.now())
 }
 async function rates(b){
- const today=day(Date.now()),dates=[...new Set([today,...Object.values(b.rows).map(x=>x.date),...Object.keys(b.extra),...Object.keys(b.shared?.daily||{})])].sort()
+ const today=day(Date.now()),dates=[...new Set([today,...Object.values(b.rows).map(x=>x.date),...Object.keys(b.totals)])].sort()
  const needed=dates.filter(d=>!b.rates[d])
  if(!needed.length)return
  if(b.options.rate){for(const d of needed)b.rates[d]=b.options.rate;return}
@@ -116,90 +118,97 @@ async function rates(b){
   if(r)b.rates[d]=r.rate
  }
 }
-// Shared chat+memory key. Reconcile late reports against the cumulative
-// difference, so a delayed message does not permanently inflate the total.
-function sharedDelta(b,usage){
- const meter=b.shared
- const represented=Object.values(b.rows).reduce((sum,r)=>sum+(r.after===meter.start?r.cost||0:0),0)
- const target=Math.max(0,usage-meter.initial-represented)
- let diff=target-meter.recorded
- if(Math.abs(diff)<1e-9)return
- const date=day(Date.now())
- if(diff>0)meter.daily[date]=(meter.daily[date]||0)+diff
- else for(const d of Object.keys(meter.daily).sort().reverse()){
-  const sub=Math.min(meter.daily[d],-diff)
-  meter.daily[d]-=sub;diff+=sub
-  if(diff>=-1e-9)break
+// Merge old account and category slots once. Keep secret values inside the
+// enclave and preserve previously charged days, including shared estimates.
+async function migrate(uid,b){
+ if(b.accounts)return
+ b.accounts=[]
+ b.periods=[]
+ b.nextKey=1
+ b.totals={}
+ for(const [d,x] of Object.entries(b.extra))b.totals[d]=(x.memory||0)+(x.embedding||0)
+ for(const [d,v] of Object.entries(b.shared?.daily||{}))b.totals[d]=(b.totals[d]||0)+v
+ const seen=new Map()
+ for(const slot of ["balance","memory","embedding"]){
+  if(!b.keys[slot])continue
+  const key=await spindle.enclave.get(slot,uid)
+  let account=key&&seen.get(key)
+  if(account)account.slots.push(slot)
+  else{
+   account={id:b.nextKey++,slots:[slot],name:""}
+   b.accounts.push(account)
+   if(key)seen.set(key,account)
+  }
+  if(valid(b.base[slot]))account.last=b.base[slot]
+  if(slot==="memory"&&b.shared){
+   // A delayed response already in the old chat ledger must not be counted again.
+   const represented=Object.values(b.rows).reduce((sum,r)=>sum+(r.after===b.shared.start?r.cost||0:0),0)
+   account.last=Math.max(account.last||0,b.shared.initial+represented+b.shared.recorded)
+  }
  }
- meter.recorded=target
+ if(b.accounts.length)b.periods.push({start:Math.floor(Date.now()/1000)*1000})
+ delete b.keys;delete b.base;delete b.extra;delete b.shared
+ b.errors={};b.checked=0
 }
-function freezeShared(b){
- if(!b.shared)return
- for(const [d,v] of Object.entries(b.shared.daily)){
-  const row=b.extra[d]??={}
-  row.memory=(row.memory||0)+v;row.inferred=true
- }
- delete b.shared
+async function usage(key){
+ const data=(await json(or+"key",key)).data
+ if(!valid(data?.usage))throw Error()
+ return data.usage
 }
 async function poll(uid,b,force=false){
- if(!force&&Date.now()-b.checked<5000)return
- await Promise.all(slots.map(async s=>{
-  if(!b.keys[s])return
+ if(!b.accounts.length||(!force&&Date.now()-b.checked<5000))return
+ const keys=[]
+ for(const a of b.accounts){
   try{
-   const k=await spindle.enclave.get(s,uid)
-   if(!k)throw Error()
-   const data=(await json(or+(s==="balance"?"credits":"key"),k)).data
-   if(s==="balance"){
-    if(!valid(data.total_credits)||!valid(data.total_usage))throw Error()
-    b.credit=data.total_credits-data.total_usage
-    b.at=Date.now()
-   }else{
-    if(!valid(data.usage))throw Error()
-    const delta=data.usage-b.base[s]
-    if(s==='memory'&&b.shared)sharedDelta(b,data.usage)
-    else if(delta>0){
-     const row=b.extra[day(Date.now())]??={}
-     row[s]=(row[s]||0)+delta
-    }
-    b.base[s]=data.usage
+   const key=await spindle.enclave.get(a.slots[0],uid)
+   if(!key)throw Error()
+   keys.push(key)
+   const current=await usage(key)
+   if(valid(a.last)&&current>a.last){
+    const d=day(Date.now())
+    b.totals[d]=(b.totals[d]||0)+current-a.last
    }
-   delete b.errors[s]
-  }catch{b.errors[s]=true}
- }))
+   a.last=current
+   a.error=false
+  }catch{a.error=true}
+ }
+ b.errors.balance=true
+ for(const key of keys){
+  try{
+   const data=(await json(or+"credits",key)).data
+   if(!valid(data.total_credits)||!valid(data.total_usage))continue
+   b.credit=data.total_credits-data.total_usage
+   b.at=Date.now();delete b.errors.balance
+   break
+  }catch{}
+ }
  b.checked=Date.now()
 }
 async function configure(uid,b,p){
- if(p.slot){
-  const s=p.slot
-  if(!slots.includes(s))throw Error()
-  if(p.remove){
-   await spindle.enclave.delete(s,uid)
-   delete b.keys[s]
-   if(s==='memory')freezeShared(b)
-  }else{
-   const key=p.key?.trim()
-   if(!/^sk-or-[\w-]{10,400}$/.test(key))throw Error()
-   if(s!=="balance"){
-    const other=s==="memory"?"embedding":"memory"
-    if(key===await spindle.enclave.get(other,uid))throw Error()
-    const {data}=await json(or+"key",key)
-    if(!valid(data.usage))throw Error()
-    if(s==='memory'){
-     freezeShared(b)
-     if(p.shared===true)b.shared={start:Date.now(),initial:data.usage,recorded:0,daily:{}}
-    }
-    b.base[s]=data.usage
-   }else{
-    const {data}=await json(or+"credits",key)
-    if(!valid(data.total_credits)||!valid(data.total_usage))throw Error()
-    b.credit=data.total_credits-data.total_usage;b.at=Date.now()
-   }
-   await spindle.enclave.put(s,key,uid)
-   b.keys[s]=true
+ if(p.add){
+  const key=p.key?.trim()
+  if(!/^sk-or-[\w-]{10,400}$/.test(key))throw Error()
+  for(const a of b.accounts){
+   if(key===await spindle.enclave.get(a.slots[0],uid))throw Error("duplicate")
   }
-  if(p.remove&&s==="balance"){delete b.credit;delete b.at}
-  if(p.remove)delete b.base[s]
-  delete b.errors[s]
+  const last=await usage(key)
+  const id=b.nextKey++,slot="key-"+id
+  const name=typeof p.name==="string"?p.name.trim().slice(0,28):""
+  if(name.includes("sk-or-"))throw Error()
+  await spindle.enclave.put(slot,key,uid)
+  if(!b.accounts.length)b.periods.push({start:Math.floor(Date.now()/1000)*1000})
+  b.accounts.push({id,name,slots:[slot],last})
+  await poll(uid,b,true)
+ }else if(p.remove){
+  const i=b.accounts.findIndex(a=>a.id===p.remove)
+  if(i<0)throw Error()
+  await poll(uid,b,true)
+  const [a]=b.accounts.splice(i,1)
+  for(const slot of a.slots)await spindle.enclave.delete(slot,uid)
+  if(!b.accounts.length){
+   b.periods.at(-1).end=Math.ceil(Date.now()/1000)*1000
+   delete b.credit;delete b.at;b.errors={}
+  }
  }else{
   const {daily,low,rate,sidebar,composer,prices}=p.options
   if(![daily,low,rate].every(valid)||typeof prices!=="string"||prices.length>5000)throw Error()
@@ -210,22 +219,23 @@ async function configure(uid,b,p){
 function view(b,room){
  const days={},today=day(Date.now()),rate=b.options.rate||b.rates[today]
  let sum=0,sumWon=0,missing=0
- const entry=d=>days[d]??={chat:0,memory:0,embedding:0,missing:0,estimated:0,rate:b.rates[d]}
+ const entry=d=>days[d]??={amount:0,missing:0,estimated:0,rate:b.rates[d]}
  for(const x of Object.values(b.rows)){
+  if(x.room===room){
+   if(!valid(x.cost))missing++
+   else{sum+=x.cost;if(b.rates[x.date]&&sumWon!==null)sumWon+=x.cost*b.rates[x.date];else sumWon=null}
+  }
+  if(x.metered)continue
   const e=entry(x.date)
-  if(!valid(x.cost)){e.missing++;if(x.room===room)missing++;continue}
-  e.chat+=x.cost
+  if(!valid(x.cost)){e.missing++;continue}
+  e.amount+=x.cost
   if(x.est)e.estimated++
-  if(x.room===room){sum+=x.cost;if(e.rate&&sumWon!==null)sumWon+=x.cost*e.rate;else sumWon=null}
  }
- for(const [d,v] of Object.entries(b.extra))Object.assign(entry(d),v)
- if(b.shared)for(const [d,v] of Object.entries(b.shared.daily)){
-  const e=entry(d);e.memory+=v;e.inferred=true
- }
- const {keys,credit,at,options,errors,imported}=b
- return {shared:!!b.shared,keys,credit,at,options,errors,days,room,sum,sumWon,missing,today,rate,imported}
+ for(const [d,v] of Object.entries(b.totals))entry(d).amount+=v
+ const {credit,at,options,errors,imported}=b
+ const keys=b.accounts.map(({id,name,error})=>({id,name:name||"API 키 "+id,error:!!error}))
+ return {keys,credit,at,options,errors,days,room,sum,sumWon,missing,today,rate,imported}
 }
-
 async function refresh(uid,b,room,mode){
  if(mode==="import"||mode==="load"&&(!b.imported||Date.now()-b.imported>86400000)){
   await catalog(b).catch(()=>{})
@@ -246,7 +256,7 @@ spindle.onFrontendMessage(async(p,uid,sid)=>{
   })
   reply({data:view(b,room)})
   if(p.action==="save"||p.action==="import")spindle.sendToFrontend({changed:true},uid)
- }catch{reply({failed:true})}
+ }catch(e){reply({failed:true,duplicate:e?.message==="duplicate"})}
 })
 const onPaid=({chatId},uid)=>{
  if(!uid||!chatId)return
