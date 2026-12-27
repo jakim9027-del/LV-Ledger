@@ -156,7 +156,9 @@ export function setup(ctx){
   if(!rate)notes.push("환율 조회 실패 · 설정에서 환율 입력")
   if(data.errors.memory||data.errors.embedding)notes.push("전용 키 조회 실패")
   if(notes.length)detail.append(el("div","soft gap",notes.join(" · ")))
-  const summary=box("row band",card(m+"월 누적",cur,diff),card("오늘",now))
+  const todayCard=card("오늘",now)
+  todayCard.style.textAlign="right"
+  const summary=box("row band",card(m+"월 누적",cur,diff),todayCard)
   const body=box("grid",box("",nav,cal),detail)
   const foot=small("한국 시간 · 확인된 사용액 기준"+(data.at?"  /  잔액 조회 "+new Date(data.at).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"}):""))
   modal.replaceChildren(box("pad",top,bal,summary,body,box("gap",foot)))
